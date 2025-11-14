@@ -1,0 +1,200 @@
+<template>
+  <div class="page" data-name="chatbot">
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="title">AI Chatbot</div>
+      </div>
+    </div>
+
+    <div class="page-content messages-content">
+      <div class="messages"></div>
+    </div>
+
+    <div class="toolbar messagebar">
+      <div class="toolbar-inner">
+        <div class="messagebar-area">
+          <textarea
+            class="resizable"
+            placeholder="Type a message..."
+            @keypress="${handleKeyPress}"
+          ></textarea>
+        </div>
+        <button class="button button-fill send-button" @click="${sendMessage}">Send</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import Chart from 'chart.js/auto';
+
+export default (props, { $f7 }) => {
+  let messages;
+  let messagebar;
+  let typingMessage = null;
+
+  const addMessage = (html, type = 'received', extra = {}) => {
+    if (type !== 'typing') removeTyping();
+
+    const msgObj = { html, type, ...extra };
+    messages.addMessage(msgObj);
+
+    // Init table chart if tableData exists
+    setTimeout(() => {
+      const lastMsgEl = messages.el.querySelector('.message:last-child');
+      if (msgObj.tableData) {
+        renderChart(msgObj.tableData, lastMsgEl);
+      }
+      messages.scroll();
+    }, 50);
+  };
+
+  const showTyping = () => {
+    if (!typingMessage) {
+      typingMessage = { html: '<div class="message-text typing">🤖 is typing...</div>', type: 'typing' };
+      messages.addMessage(typingMessage);
+      messages.scroll();
+    }
+  };
+
+  const removeTyping = () => {
+    if (!typingMessage) return;
+    const index = messages.messages.indexOf(typingMessage);
+    if (index !== -1) {
+      messages.messages.splice(index, 1);
+      messages.removeMessage(typingMessage);
+    }
+    typingMessage = null;
+  };
+
+  const renderChart = (tableData, containerEl) => {
+    if (!tableData || tableData.length === 0) return;
+    const keys = Object.keys(tableData[0]);
+    if (keys.length < 2) return;
+
+    // Find numeric column
+    const numericCols = keys.filter(k =>
+      tableData.every(row => !isNaN(Number(row[k])))
+    );
+    if (numericCols.length === 0) return;
+
+    const labels = tableData.map(row => row[keys[0]]);
+    const values = tableData.map(row => Number(row[numericCols[0]]));
+
+    const canvas = document.createElement('canvas');
+    canvas.style.width = '100%';
+    canvas.style.height = '200px';
+    containerEl.querySelector('.item-inner').appendChild(canvas);
+
+    new Chart(canvas, {
+      type: 'bar', // Could also dynamically switch to 'line'
+      data: {
+        labels,
+        datasets: [{
+          label: numericCols[0],
+          data: values,
+          backgroundColor: 'rgba(0,123,255,0.5)',
+          borderColor: 'rgba(0,123,255,1)',
+          borderWidth: 1
+        }]
+      },
+      options: { responsive: true }
+    });
+  };
+
+  const sendMessage = async () => {
+    if (!messagebar) return;
+    const text = messagebar.getValue().trim();
+    if (!text) return;
+    messagebar.clear();
+
+    addMessage(`<div class="message-text">${text}</div>`, 'sent');
+    showTyping();
+
+    try {
+      const res = await fetch('http://127.0.0.1:5000/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text }),
+      });
+
+      const data = await res.json();
+      removeTyping();
+
+      const reply = data.reply;
+
+      // Table (with chart)
+      if (reply?.table?.length) {
+        const tableData = reply.table.slice(0, 20);
+        const tableHTML = `<div class="data-table"><table>
+          <thead><tr>${Object.keys(tableData[0]).map(k => `<th>${k}</th>`).join('')}</tr></thead>
+          <tbody>${tableData.map(r => `<tr>${Object.values(r).map(v => `<td>${v ?? ''}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table></div>`;
+        addMessage(tableHTML, 'received', { tableData });
+      }
+      // List
+      else if (Array.isArray(reply?.list)) {
+        addMessage(`<ul>${reply.list.map(i => `<li>${i}</li>`).join('')}</ul>`);
+      }
+      // Object details
+      else if (reply?.details && typeof reply.details === 'object') {
+        addMessage(Object.entries(reply.details).map(([k,v]) => `<div><b>${k}:</b> ${v}</div>`).join(''));
+      }
+      // Plain string
+      else if (typeof reply === 'string') {
+        addMessage(`<div>${reply}</div>`);
+      }
+      // Error
+      else if (reply?.error) {
+        addMessage(`<div>⚠️ ${reply.error}</div>`);
+      } else {
+        addMessage('<div>No response</div>');
+      }
+    } catch (err) {
+      removeTyping();
+      addMessage('<div>⚠️ Server error or unreachable</div>');
+      console.error(err);
+    }
+  };
+
+  const handleKeyPress = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
+
+  $f7.on('pageInit', (page) => {
+    if (page.name !== 'chatbot') return;
+
+    const messagesEl = page.$el.find('.messages')[0];
+    const messagebarEl = page.$el.find('.toolbar.messagebar')[0];
+
+    messages = $f7.messages.create({ el: messagesEl });
+    messagebar = $f7.messagebar.create({ el: messagebarEl });
+  });
+
+  return $render;
+};
+</script>
+
+<style>
+.message-sent { justify-content: flex-end; }
+.message-received { justify-content: flex-start; }
+.message .message-text {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 12px;
+  max-width: 70%;
+  word-wrap: break-word;
+}
+.message-sent .message-text {
+  background-color: #007bff;
+  color: #fff;
+}
+.message-received .message-text {
+  background-color: #f1f1f1;
+  color: #000;
+}
+
+</style>

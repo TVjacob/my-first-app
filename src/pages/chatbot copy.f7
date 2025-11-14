@@ -1,0 +1,147 @@
+<template>
+  <div class="page" data-name="chatbot">
+    <div class="navbar">
+      <div class="navbar-inner">
+        <div class="title">AI Chatbot</div>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <div class="list list-virtual media-list virtual-list"></div>
+    </div>
+
+    <div class="toolbar messagebar">
+      <div class="toolbar-inner">
+        <div class="messagebar-area">
+          <textarea
+            class="resizable"
+            placeholder="Type a message..."
+            @keypress="${handleKeyPress}"
+          ></textarea>
+        </div>
+        <button class="button button-fill send-button" @click="${sendMessage}">Send</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+export default (props, { $f7, $theme, $onMounted, $onBeforeUnmount }) => {
+  let virtualList;
+  const messages = [];
+
+  // Render each message in Virtual List
+  const renderItem = (item) => {
+    return `
+      <li class="message-item ${item.type}">
+        <div class="item-content">
+          <div class="item-inner">
+            ${item.content}
+          </div>
+        </div>
+      </li>
+    `;
+  };
+
+  // Add a message to messages array and update Virtual List
+  const addMessage = (html, type = 'received') => {
+    messages.push({ content: html, type });
+    if (virtualList) virtualList.update();
+
+    // Auto-init DataTable if present
+    setTimeout(() => {
+      const lastEl = virtualList.el.querySelector('.message-item:last-child .data-table');
+      if (lastEl && !$f7.dataTable.get(lastEl)) {
+        $f7.dataTable.create({ el: lastEl });
+      }
+
+      // Scroll to bottom
+      virtualList.scrollToItem(messages.length - 1, 0);
+    }, 50);
+  };
+
+  const sendMessage = async () => {
+    const textarea = document.querySelector('.messagebar textarea');
+    if (!textarea) return;
+    const text = textarea.value.trim();
+    if (!text) return;
+    textarea.value = '';
+
+    // Show immediately what user typed
+    addMessage(`<div class="message-text">${text}</div>`, 'sent');
+
+    // Show thinking animation
+    addMessage(`<div class="message-text thinking">🤖 is thinking...</div>`);
+
+    try {
+      const res = await fetch('http://127.0.0.1:5000/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text }),
+      });
+      const data = await res.json();
+
+      // Remove thinking animation
+      const thinkingEl = virtualList.el.querySelector('.message-text.thinking');
+      if (thinkingEl) thinkingEl.closest('.message-item')?.remove();
+
+      const reply = data.reply;
+
+      if (reply?.table?.length) {
+        const tableHTML = `<div class="data-table"><table>
+          <thead><tr>${Object.keys(reply.table[0]).map(k => `<th>${k}</th>`).join('')}</tr></thead>
+          <tbody>${reply.table.map(r => `<tr>${Object.values(r).map(v => `<td>${v ?? ''}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table></div>`;
+        addMessage(tableHTML);
+      } else if (Array.isArray(reply?.list)) {
+        addMessage(`<ul>${reply.list.map(i => `<li>${i}</li>`).join('')}</ul>`);
+      } else if (reply?.details && typeof reply.details === 'object') {
+        addMessage(Object.entries(reply.details).map(([k,v]) => `<div>${k}: ${v}</div>`).join(''));
+      } else if (typeof reply === 'string') {
+        addMessage(`<div>${reply}</div>`);
+      } else if (reply?.error) {
+        addMessage(`<div>⚠️ ${reply.error}</div>`);
+      } else {
+        addMessage('<div>No response</div>');
+      }
+    } catch (err) {
+      const thinkingEl = virtualList.el.querySelector('.message-text.thinking');
+      thinkingEl?.closest('.message-item')?.remove();
+      addMessage('<div>⚠️ Server error or unreachable</div>');
+      console.error(err);
+    }
+  };
+
+  const handleKeyPress = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  };
+
+  $onMounted(() => {
+    virtualList = $f7.virtualList.create({
+      el: document.querySelector('.virtual-list'),
+      items: messages,
+      renderItem,
+      height: $theme.ios ? 70 : 75,
+    });
+  });
+
+  $onBeforeUnmount(() => {
+    if (virtualList) virtualList.destroy();
+  });
+
+  return $render;
+};
+</script>
+
+<style>
+.message-item.sent .item-inner { text-align: right; }
+.message-item.received .item-inner { text-align: left; }
+.thinking { font-style: italic; opacity: 0.6; }
+.data-table { width: 100%; border-collapse: collapse; margin: 5px 0; }
+.data-table th, .data-table td { border: 1px solid #ddd; padding: 5px; text-align: left; }
+.data-table th { background-color: #f2f2f2; }
+</style>
+

@@ -1,0 +1,83 @@
+<template>
+    <page name="counter">
+      <navbar title="My Counter"></navbar>
+      <block strong class="text-center">
+        <p class="counter-display">${count}</p>
+        <div class="button-group mt-6">
+          <button class="button button-fill color-green increment-btn" @click="${increment}">
+            Increment
+          </button>
+          <button class="button button-fill color-red decrement-btn" @click="${decrement}">
+            Decrement
+          </button>
+        </div>
+      </block>
+    </page>
+  </template>
+  
+  <script>
+  export default (props, { $update }) => {
+    let count = 0;
+  
+    const increment = () => {
+      count++;
+      $update();
+    };
+  
+    const decrement = () => {
+      if (count > 0) count--;
+      $update();
+    };
+  
+    return $render;
+  };
+  </script>
+  
+  <style>
+  /* Center and enlarge the counter text */
+  .counter-display {
+    font-size: 3rem;
+    font-weight: bold;
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+    color: #333;
+  }
+  
+  /* Buttons styling */
+  .button-group {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+  
+  .increment-btn {
+    background: #28a745;
+    color: #fff;
+    font-size: 1.25rem;
+    padding: 1rem 2rem;
+    border-radius: 12px;
+    transition: transform 0.1s;
+  }
+  
+  .decrement-btn {
+    background: #dc3545;
+    color: #fff;
+    font-size: 1.25rem;
+    padding: 1rem 2rem;
+    border-radius: 12px;
+    transition: transform 0.1s;
+  }
+  
+  /* Button press effect */
+  .increment-btn:active,
+  .decrement-btn:active {
+    transform: scale(0.95);
+  }
+  </style>
+  
+
+  
+
+
+
+ 

@@ -1,0 +1,21 @@
+transaction_id,customer_id,date,transaction_type,amount,description
+1001,1,2025-09-20,Deposit,500,Monthly salary deposit
+1002,1,2025-09-22,Withdrawal,200,ATM cash withdrawal
+1003,1,2025-09-25,Charges,10,ATM fee
+1004,2,2025-09-21,Deposit,2500,Freelance project income
+1005,2,2025-09-24,Withdrawal,500,Online purchase
+1006,3,2025-09-22,Loan,1000,Emergency loan
+1007,3,2025-09-29,Charges,25,Loan processing fee
+1008,4,2025-09-23,Deposit,900,Part-time job payment
+1009,4,2025-09-25,Withdrawal,200,Restaurant bill
+1010,5,2025-09-21,Deposit,4000,Investment return
+1011,6,2025-09-26,Withdrawal,300,Shopping
+1012,6,2025-09-28,Charges,5,Service fee
+1013,7,2025-09-22,Deposit,800,Salary
+1014,7,2025-09-27,Withdrawal,400,Utility payment
+1015,8,2025-09-23,Deposit,1200,Bonus
+1016,8,2025-09-28,Withdrawal,100,Mobile top-up
+1017,9,2025-09-21,Loan,3000,Car loan disbursement
+1018,9,2025-09-30,Charges,50,Loan interest
+1019,10,2025-09-22,Deposit,600,Salary
+1020,10,2025-09-26,Withdrawal,200,Online order

@@ -1,0 +1,18 @@
+{
+  "cwd": "/Users/jacobvictor/Desktop/my-first-app",
+  "type": [
+    "web"
+  ],
+  "name": "My First Counter ",
+  "framework": "core",
+  "template": "single-view",
+  "bundler": "vite",
+  "cssPreProcessor": false,
+  "theming": {
+    "customColor": false,
+    "color": "#007aff",
+    "darkMode": false,
+    "iconFonts": true
+  },
+  "customBuild": false
+}

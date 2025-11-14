@@ -1,0 +1,30 @@
+{"id": "customer::1", "text": "customer_id: 1 | first_name: John | last_name: Doe"}
+{"id": "customer::2", "text": "customer_id: 2 | first_name: Jane | last_name: Smith"}
+{"id": "customer::3", "text": "customer_id: 3 | first_name: Robert | last_name: Johnson"}
+{"id": "customer::4", "text": "customer_id: 4 | first_name: Linda | last_name: Williams"}
+{"id": "customer::5", "text": "customer_id: 5 | first_name: Michael | last_name: Brown"}
+{"id": "customer::6", "text": "customer_id: 6 | first_name: Emily | last_name: Davis"}
+{"id": "customer::7", "text": "customer_id: 7 | first_name: David | last_name: Miller"}
+{"id": "customer::8", "text": "customer_id: 8 | first_name: Olivia | last_name: Wilson"}
+{"id": "customer::9", "text": "customer_id: 9 | first_name: James | last_name: Moore"}
+{"id": "customer::10", "text": "customer_id: 10 | first_name: Sophia | last_name: Taylor"}
+{"id": "transaction::1001", "text": "transaction_id: 1001 | customer_id: 1 | amount: 500 | date: 2025-09-20 | description: Monthly salary deposit"}
+{"id": "transaction::1002", "text": "transaction_id: 1002 | customer_id: 1 | amount: 200 | date: 2025-09-22 | description: ATM cash withdrawal"}
+{"id": "transaction::1003", "text": "transaction_id: 1003 | customer_id: 1 | amount: 10 | date: 2025-09-25 | description: ATM fee"}
+{"id": "transaction::1004", "text": "transaction_id: 1004 | customer_id: 2 | amount: 2500 | date: 2025-09-21 | description: Freelance project income"}
+{"id": "transaction::1005", "text": "transaction_id: 1005 | customer_id: 2 | amount: 500 | date: 2025-09-24 | description: Online purchase"}
+{"id": "transaction::1006", "text": "transaction_id: 1006 | customer_id: 3 | amount: 1000 | date: 2025-09-22 | description: Emergency loan"}
+{"id": "transaction::1007", "text": "transaction_id: 1007 | customer_id: 3 | amount: 25 | date: 2025-09-29 | description: Loan processing fee"}
+{"id": "transaction::1008", "text": "transaction_id: 1008 | customer_id: 4 | amount: 900 | date: 2025-09-23 | description: Part-time job payment"}
+{"id": "transaction::1009", "text": "transaction_id: 1009 | customer_id: 4 | amount: 200 | date: 2025-09-25 | description: Restaurant bill"}
+{"id": "transaction::1010", "text": "transaction_id: 1010 | customer_id: 5 | amount: 4000 | date: 2025-09-21 | description: Investment return"}
+{"id": "transaction::1011", "text": "transaction_id: 1011 | customer_id: 6 | amount: 300 | date: 2025-09-26 | description: Shopping"}
+{"id": "transaction::1012", "text": "transaction_id: 1012 | customer_id: 6 | amount: 5 | date: 2025-09-28 | description: Service fee"}
+{"id": "transaction::1013", "text": "transaction_id: 1013 | customer_id: 7 | amount: 800 | date: 2025-09-22 | description: Salary"}
+{"id": "transaction::1014", "text": "transaction_id: 1014 | customer_id: 7 | amount: 400 | date: 2025-09-27 | description: Utility payment"}
+{"id": "transaction::1015", "text": "transaction_id: 1015 | customer_id: 8 | amount: 1200 | date: 2025-09-23 | description: Bonus"}
+{"id": "transaction::1016", "text": "transaction_id: 1016 | customer_id: 8 | amount: 100 | date: 2025-09-28 | description: Mobile top-up"}
+{"id": "transaction::1017", "text": "transaction_id: 1017 | customer_id: 9 | amount: 3000 | date: 2025-09-21 | description: Car loan disbursement"}
+{"id": "transaction::1018", "text": "transaction_id: 1018 | customer_id: 9 | amount: 50 | date: 2025-09-30 | description: Loan interest"}
+{"id": "transaction::1019", "text": "transaction_id: 1019 | customer_id: 10 | amount: 600 | date: 2025-09-22 | description: Salary"}
+{"id": "transaction::1020", "text": "transaction_id: 1020 | customer_id: 10 | amount: 200 | date: 2025-09-26 | description: Online order"}

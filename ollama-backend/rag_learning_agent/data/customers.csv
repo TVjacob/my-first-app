@@ -1,0 +1,11 @@
+customer_id,first_name,last_name,age,gender,account_type,balance,credit_score
+1,John,Doe,35,M,Savings,1200,680
+2,Jane,Smith,29,F,Checking,5400,745
+3,Robert,Johnson,42,M,Savings,310,520
+4,Linda,Williams,38,F,Checking,2200,705
+5,Michael,Brown,50,M,Fixed Deposit,9800,790
+6,Emily,Davis,31,F,Savings,430,590
+7,David,Miller,46,M,Checking,730,610
+8,Olivia,Wilson,27,F,Savings,2500,740
+9,James,Moore,40,M,Loan,0,480
+10,Sophia,Taylor,33,F,Checking,1650,720
